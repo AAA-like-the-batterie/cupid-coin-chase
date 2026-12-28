@@ -1,0 +1,22 @@
+-- Coin Chase
+
+local player = {x = 384, y = 284, w = 32, h = 32, speed = 200}
+function love.update(dt)
+local dx, dy = 0, 0
+if love.keyboard.isDown("left") then dx = -player.speed * dt end
+if love.keyboard.isDown("right") then dx = player.speed * dt end
+if love.keyboard.isDown("up") then dy = -player.speed * dt end
+if love.keyboard.isDown("down") then dy = player.speed * dt end
+
+player.x = player.x + dx
+player.y = player.y + dy
+end
+
+function love.draw()
+  -- clear fills the whole screen with one color.
+  love.graphics.clear(0.55, 0.5,0.7)
+  -- create a pink square (which will soon be the player)
+  love.graphics.setColor(1, 0.36,0.6)
+  love.graphics.rectangle("fill", player.x, player.y, player.w, player.h)
+end
+
