@@ -1,6 +1,24 @@
 -- Coin Chase
-
+local WIDTH, HEIGHT = 800, 600
 local player = {x = 384, y = 284, w = 32, h = 32, speed = 200}
+-- scale and draw an image to fit inside a box
+local images = {}
+local function drawSprite(image, box)
+  local scaleX = box.w / image:getWidth()
+  local scaleY = box.h / image:getHeight()
+  love.graphics.draw(image, box.x, box.y, 0, scaleX, scaleY)
+end
+
+function love.load()
+  love.graphics.setDefaultFilter("nearest", "nearest")
+
+  images.player = love.graphics.newImage("sprites/Player.png")
+end
+local function drawSprite(image, box)
+  local scaleX = box.w / image:getWidth()
+  local scaleY = box.h / image:getHeight()
+  love.graphics.draw(image, box.x, box.y, 0, scaleX, scaleY)
+end
 function love.update(dt)
 local dx, dy = 0, 0
 if love.keyboard.isDown("left") then dx = -player.speed * dt end
@@ -17,6 +35,8 @@ function love.draw()
   love.graphics.clear(0.55, 0.5,0.7)
   -- create a pink square (which will soon be the player)
   love.graphics.setColor(1, 0.36,0.6)
-  love.graphics.rectangle("fill", player.x, player.y, player.w, player.h)
+  drawSprite(images.player, player)
 end
+
+
 
