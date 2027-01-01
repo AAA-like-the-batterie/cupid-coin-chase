@@ -1,4 +1,5 @@
 -- Coin Chase
+local cupid = require("cupid")
 local WIDTH, HEIGHT = 800, 600
 local player = {x = 400, y = 250, w = 32, h = 32, speed = 200}
 local walls = {
@@ -17,13 +18,42 @@ local walls = {
   {x = 560, y = 240, w = 40, h = 120},
   {x = 300, y = 280, w = 180, h = 40},
 }
--- scale and draw an image to fit inside a box
+
+local coin
+local score = 0
 local images = {}
-local function drawSprite(image, box)
+local font
+local function drawSprite(image, box) -- scale and draw an image to fit inside a box
   local scaleX = box.w / image:getWidth()
   local scaleY = box.h / image:getHeight()
   love.graphics.draw(image, box.x, box.y, 0, scaleX, scaleY)
 end
+
+local function freeSpot(w, h) -- find a random open spot that doesn't overlap any wall
+  while true do
+    local box = {
+      x = love.math.random ( 0, WIDTH - w),
+      y = love.math.random(0, HEIGHT - h),
+      w = w,
+      h = h,
+    }
+    local free = true
+    for _, wall in ipairs(walls) do
+      if cupid.overlaps(box, wall) then
+        free = false
+      end
+    end
+    if free then
+      return box
+    end
+  end
+end
+
+local function placeCoin()
+    repeat
+      coin = freeSpot(32, 32)
+    until not cupid.overlaps(coin, player)
+  end
 
 function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
@@ -38,36 +68,16 @@ local function drawSprite(image, box)
 end
 
 
-local function hitsWall(box)
-  for _, wall in ipairs(walls) do
-    -- AABB overlap check on both axes
-    if box.x < wall.x + wall.w and wall.x < box.x + box.w
-        and box.y < wall.y + wall.h and wall.y < box.y + box.h then
-      return true
-    end
-  end
-  return false
-end
 
 
 function love.update(dt)
-local dx, dy = 0, 0
-if love.keyboard.isDown("left") then dx = -player.speed * dt end
-if love.keyboard.isDown("right") then dx = player.speed * dt end
-if love.keyboard.isDown("up") then dy = -player.speed * dt end
-if love.keyboard.isDown("down") then dy = player.speed * dt end
+ cupid.update(dt)
 
-player.x = player.x + dx
-if hitsWall(player) then
-    player.x = player.x - dx
-  end
+  local dx = cupid.input.axis("left","right") * player.speed * dt
+  local dy = cupid.input.axis("up", "down") * player.speed * dt
+  cupid.move(player,dx, dy, walls)
+end
 
-
-player.y = player.y + dy
-if hitsWall(player) then
-  player.y = player.y - dy
-    end
-  end
 
 function love.draw()
   -- clear fills the whole screen with one color.
